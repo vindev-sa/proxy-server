@@ -1,0 +1,17 @@
+{
+  "name": "net-proxy",
+  "version": "1.0.0",
+  "description": "Network proxy to add or limit resources from the open network",
+  "keywords": [
+    "proxy",
+    "network",
+    "internet"
+  ],
+  "license": "ISC",
+  "author": "Alvaro Alves",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  }
+}
