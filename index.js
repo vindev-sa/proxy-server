@@ -5,14 +5,16 @@ const PROXY_PORT = 8080;
 
 // Add a simple blocklist (hostnames). Matches exact host or any subdomain.
 const BLOCKED_HOSTS = new Set([
-    'www.google.com', 'www.blender.org' // change to the site you want to block
+    'www.googleadservices.com', 'ad.doubleclick.net', 'ad.vidverto.io' // change to the site you want to block
 ]);
+
 const isBlockedHost = (host) => {
     if (!host) return false;
     host = host.toLowerCase();
     if (BLOCKED_HOSTS.has(host)) return true;
     for (const b of BLOCKED_HOSTS) {
-        if (host === b) return true;
+        // if (host.match("/(ads.|ad.|ads|ad|www.googleadservices.com)/gi")) return true;
+        if (!!host.match("/(ads.|ad.|ads|ad)/gi")) return true;
         if (host.endsWith('.' + b)) return true;
     }
     return false;
@@ -90,7 +92,7 @@ const connectHandler = (clientReq, clientSocket, head) => {
 
     // Filter: block CONNECT (HTTPS) to specific hostnames
     if (isBlockedHost(hostname)) {
-        console.log(`[FILTER] Blocking CONNECT to ${hostname}:${port || 443}`);
+        console.log(`[FILTER] Blocking CONNECT to \x1b[33m${hostname}:${port || 443}\x1b[0m`);
         const body = 'Access to this site is blocked by the proxy.';
         const resp = `HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\nContent-Length: ${Buffer.byteLength(body)}\r\nConnection: close\r\n\r\n${body}`;
         clientSocket.write(resp);
@@ -98,7 +100,7 @@ const connectHandler = (clientReq, clientSocket, head) => {
         return;
     }
 
-    console.log(`[HTTPS] Tunneling: CONNECT \x1b[34m${hostname}:${port}\x1b[0m`);
+    console.log(`[HTTPS] Tunneling: CONNECT \x1b[32m${hostname}:${port}\x1b[0m`);
 
     // Create a tunnel to the destination server
     const serverSocket = net.connect(port || 443, hostname, () => {
